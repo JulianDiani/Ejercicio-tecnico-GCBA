@@ -1,0 +1,20 @@
+Simulamos que se tienen el branch Master y el branch DEV, este último está adelantado
+dado que tiene nuevas funcionalidades.
+
+- Se quiere revertir la última funcionalidad pusheada:
+Para revertir el ultimo push, primero deberiamos pararnos en la rama indicada. En este caso utilizando el comando 'git checkout DEV'. Una vez parados en la rama correcta(se puede verificar con el comando 'git branch') utilizamos el comando 'git revert HEAD', que crea un nuevo commit que deshace el ultimo que haya sido pusheado. Por ultimo, se debe realizar un push con el comando 'git push origin DEV' para sincronizar el revert.
+
+- Se quiere hacer un deploy en producción de la versión que llamaremos v1.2.0, qué
+pasos seguiría? Las soluciones pueden ser en palabras o con comandos GIT.
+
+En primer lugar, debemos asegurarnos de tener nuestro codigo actualizado,tanto en el branch dev como el master.Para asegurar esto, primero ejecutamos 'git checkout DEV'(Nos 
+movemos a la rama DEV)'git pull origin DEV'(Realizamos un pull para asegurarnos de estar actualizados)
+Una vez actualizada nuestra rama DEV, procedemos de igual manera con master.'git checkout master' 'git pull origin master'
+
+Una vez seguros de estar con el codigo actualizado, procedemos a realizar un merge de la rama dev 'git merge dev' para combinar nuestra rama dev con master.
+
+Para nombrar la version, utilizaremos un tag de git, que nos va a permitir asignarle una version a nuestro deploy.
+'git tag -a v1.2.0 -m "Deploy a producción, v1.2.0"'
+Como ultimo paso, procedemos a realizar el push para sincronizar nuestros cambios
+'git push origin master'
+'git push origin v1.2.0'

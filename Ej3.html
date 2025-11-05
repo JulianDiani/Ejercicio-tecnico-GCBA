@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Calles CABA</title>
+</head>
+<body>
+    <h1>Buscador de Calles - CABA</h1>
+    
+    <input type="text" id="inputDireccion" placeholder="Ingrese una dirección">
+    <button onclick="buscarCalles()">Buscar</button>
+    
+    <div id="resultados"></div>
+
+    <script>
+        async function getCallesSugeridas(direccion) {      
+            try{
+                
+                const response = await fetch(`http://servicios.usig.buenosaires.gob.ar/normalizar/?direccion=${direccion},caba`);
+                if (!response.ok){
+                    throw new Error (`Error hhtp, codigo de error: ${response.status}`);
+                }
+                const callesEncontradas = await response.json();
+                const callesPorNombreyDireccion = callesEncontradas.direccionesNormalizadas.map(c => ({
+                nombre: c.nombre_calle,
+                direccion: c.direccion
+        }))    
+                return callesPorNombreyDireccion;
+                } catch (error) {
+                    console.error("No se pudieron obtener las calles",error.message);
+                    return ;
+                }
+        }
+
+        async function buscarCalles() {
+            const input = document.getElementById('inputDireccion');
+            const resultadosDiv = document.getElementById('resultados');
+            const direccion = input.value.trim();
+            
+            if (!direccion) {
+                resultadosDiv.innerHTML = '<p>Por favor ingrese una dirección</p>';
+                return;
+            }
+            
+            const calles = await getCallesSugeridas(direccion);
+            
+            if (calles.length === 0) {
+                resultadosDiv.innerHTML = '<p>No se encontraron resultados</p>';
+                return;
+            }
+            
+            let html = '<h2>Resultados:</h2><ul>';
+            calles.forEach(calle => {
+                html += `<li><strong>${calle.nombre}</strong> - ${calle.direccion}</li>`;
+            });
+            html += '</ul>';
+            
+            resultadosDiv.innerHTML = html;
+        }
+
+        document.getElementById('inputDireccion').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                buscarCalles();
+            }
+        });
+    </script>
+</body>
+</html>

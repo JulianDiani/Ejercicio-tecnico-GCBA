@@ -1,0 +1,29 @@
+
+Armar las siguientes Querys
+1 - Taxistas que tengan email pero no dominio (patente de vehículo)
+SELECT id, nombre, apellido, email, dominio
+FROM taxi_app.taxista
+WHERE email IS NOT NULL
+AND dominio IS NULL;
+ 
+
+2 - Clientes que ingresaron a la aplicación en las últimas 24hs
+SELECT id, nombre, apellido, email, last_login
+FROM taxi_app.cliente
+WHERE last_login >= NOW() - INTERVAL '24 hours';
+
+3- Recuento de todos los estados de viajes .
+SELECT estado, COUNT(*) AS cantidad
+FROM taxi_app.viaje
+GROUP BY estado
+ORDER BY cantidad DESC;
+
+4 - Viajes en los que el taxista con email X , llevó al pasajero con email Y.
+SELECT *
+FROM taxi_app.viaje v
+JOIN taxi_app.taxista t ON v.id_taxista = t.id
+JOIN taxi_app.cliente c ON v.id_cliente = c.id
+WHERE t.email = 'direcciondemail@mail.com'
+  AND c.email = 'otradirecciondemail@mail.com';
+
+
